@@ -1,0 +1,30 @@
+{
+  "name": "@kuro-stream-kit/comment-translator-launch-video",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "check": "npm run test && npm run typecheck && npm run lint",
+    "compositions": "remotion compositions src/index.ts",
+    "lint": "biome check src",
+    "render": "remotion render src/index.ts CommentTranslatorFreeLaunch out/comment-translator-free-launch.mp4 --codec h264 --crf 18 --pixel-format yuv420p --muted --concurrency=1 --gl=swiftshader --overwrite --timeout=60000 --log=error",
+    "render:en": "remotion render src/index.ts CommentTranslatorFreeLaunchEn out/comment-translator-free-launch-en.mp4 --codec h264 --crf 18 --pixel-format yuv420p --muted --concurrency=1 --gl=swiftshader --overwrite --timeout=60000 --log=error",
+    "still": "remotion still src/index.ts CommentTranslatorFreeLaunch",
+    "still:en": "remotion still src/index.ts CommentTranslatorFreeLaunchEn",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.490",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "remotion": "4.0.490"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.4",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "typescript": "6.0.3",
+    "vitest": "4.1.10"
+  }
+}
