@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="./subtitles.js"></script>
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #f7f9fa;
+        color: #101827;
+        font-family: system-ui, "Segoe UI", sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 82% 10%, rgba(0, 138, 132, 0.16), rgba(0, 138, 132, 0) 34%),
+          linear-gradient(180deg, #ffffff 0%, #f2f7f7 100%);
+      }
+      .brand {
+        position: absolute;
+        left: 54px;
+        top: 38px;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-weight: 900;
+        font-size: 30px;
+      }
+      .logo {
+        display: grid;
+        place-items: center;
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: #00645f;
+        color: #ffffff;
+      }
+      .logo::before { content: attr(data-letter); }
+      .step {
+        position: absolute;
+        right: 64px;
+        top: 44px;
+        z-index: 20;
+        padding: 12px 18px;
+        border: 1px solid #dae2e5;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        color: #00756f;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .stage {
+        position: absolute;
+        left: 208px;
+        top: 94px;
+        width: 1504px;
+        height: 846px;
+        border: 1px solid #dae2e5;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #ffffff;
+        box-shadow: 0 28px 70px rgba(16, 24, 39, 0.16);
+      }
+      .stage-video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        background: #ffffff;
+      }
+      .frame-sprite {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url("./assets/real-frames/schedule-sprite.png");
+        background-repeat: no-repeat;
+        background-position: 0 0;
+        background-size: 1504px 20304px;
+        will-change: background-position;
+      }
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(8, 17, 23, 0) 0%, rgba(8, 17, 23, 0.12) 100%);
+        pointer-events: none;
+      }
+      .focus-box {
+        position: absolute;
+        z-index: 12;
+        border: 3px solid #008a84;
+        border-radius: 16px;
+        background: rgba(223, 246, 243, 0.13);
+        box-shadow: 0 0 0 999px rgba(247, 249, 250, 0.04), 0 0 34px rgba(0, 138, 132, 0.28);
+        opacity: 0;
+        visibility: hidden;
+      }
+      .cursor {
+        position: absolute;
+        z-index: 15;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        border: 5px solid #008a84;
+        background: rgba(223, 246, 243, 0.76);
+        display: none;
+        opacity: 0;
+        visibility: hidden;
+      }
+      .cursor::after {
+        content: "";
+        position: absolute;
+        left: 27px;
+        top: 27px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #00756f;
+      }
+      .callout {
+        position: absolute;
+        z-index: 16;
+        min-width: 300px;
+        max-width: 420px;
+        padding: 18px 22px;
+        border: 1px solid #dae2e5;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.95);
+        color: #101827;
+        box-shadow: 0 20px 48px rgba(16, 24, 39, 0.14);
+        opacity: 0;
+        visibility: hidden;
+      }
+      .callout strong {
+        display: block;
+        color: #005b57;
+        font-size: 25px;
+        line-height: 1.35;
+      }
+      .callout span {
+        display: block;
+        margin-top: 8px;
+        color: #334155;
+        font-size: 20px;
+        line-height: 1.45;
+      }
+      .caption {
+        position: absolute;
+        left: 116px;
+        bottom: 40px;
+        z-index: 25;
+        max-width: 1160px;
+        min-height: 88px;
+        display: flex;
+        align-items: center;
+        padding: 0 34px;
+        border: 1px solid rgba(0, 138, 132, 0.32);
+        border-radius: 999px;
+        background: #081117;
+        color: #ffffff;
+        font-size: 42px;
+        font-weight: 700;
+        line-height: 1.22;
+        box-shadow: 0 22px 60px rgba(8, 17, 23, 0.28);
+      }
+      .caption::before { content: attr(data-text); }
+      .end-card {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        background: #081117;
+        color: #ffffff;
+        opacity: 0;
+        visibility: hidden;
+      }
+      .end-title { font-size: 82px; font-weight: 900; }
+      .flow { display: flex; gap: 18px; color: #ffffff; font-size: 26px; font-weight: 700; }
+      .url { color: #9be1da; font-size: 28px; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="schedule-demo" data-start="0" data-duration="29" data-width="1920" data-height="1080">
+      <div class="brand"><div class="logo" data-letter="K"></div><div>Kuro Stream Kit</div></div>
+      <div class="step" id="step">Schedule Calendar demo</div>
+      <div class="stage" id="stage">
+        <div id="frame-sprite" class="frame-sprite"></div>
+        <div class="scrim"></div>
+        <div class="focus-box" id="focus-view" style="left: 1398px; top: 17px; width: 92px; height: 34px;"></div>
+        <div class="focus-box" id="focus-form" style="left: 1218px; top: 104px; width: 284px; height: 714px;"></div>
+        <div class="focus-box" id="focus-tabs" style="left: 1216px; top: 106px; width: 286px; height: 72px;"></div>
+        <div class="focus-box" id="focus-calendar" style="left: 220px; top: 128px; width: 1004px; height: 570px;"></div>
+        <div class="cursor" id="cursor"></div>
+        <div class="callout" id="callout-view" style="left: 710px; top: 128px;"><strong>Month / week / day</strong><span>Check the same plans from each view</span></div>
+        <div class="callout" id="callout-form" style="left: 610px; top: 556px;"><strong>Schedule panel</strong><span>Add titles, tags, and post notes</span></div>
+        <div class="callout" id="callout-tabs" style="left: 610px; top: 332px;"><strong>Right-side tabs</strong><span>Move between list, post assist, and settings</span></div>
+      </div>
+      <div class="caption" id="caption" data-text="Schedule Calendar demo"></div>
+      <div class="end-card" id="end-card">
+        <div class="logo" data-letter="K" style="width: 78px; height: 78px; border-radius: 20px; font-size: 38px;"></div>
+        <div class="end-title">Kuro Stream Kit</div>
+        <div class="flow"><span>Schedule Calendar</span><span>→</span><span>Thumbnail Editor</span><span>→</span><span>SNS Split</span></div>
+        <div class="url">streamer-tools.kuro-lab.com</div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      (window.KURO_DEMO_CAPTIONS || []).forEach((item) => tl.set("#caption", { attr: { "data-text": item.text } }, item.start));
+
+      tl.fromTo(".brand", { opacity: 0, y: -28 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.2);
+      tl.fromTo("#stage", { opacity: 0, y: 26, scale: 0.985 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "power3.out" }, 0.15);
+      tl.fromTo("#caption", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 0.4);
+      tl.to("#frame-sprite", { backgroundPositionY: "-19458px", duration: 24, ease: "steps(23)" }, 0);
+
+      tl.fromTo("#focus-view", { autoAlpha: 0, scale: 0.98 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: "power2.out" }, 3.2);
+      tl.fromTo("#cursor", { autoAlpha: 0, x: 1228, y: 170, scale: 0.82 }, { autoAlpha: 1, x: 1296, y: 176, scale: 1, duration: 0.45, ease: "power2.out" }, 3.4);
+      tl.fromTo("#callout-view", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "expo.out" }, 3.65);
+      tl.to("#cursor", { x: 1338, y: 176, duration: 0.8, ease: "power3.inOut" }, 5.0);
+      tl.to(["#focus-view", "#callout-view"], { autoAlpha: 0, duration: 0.35, ease: "sine.inOut" }, 7.4);
+
+      tl.fromTo("#focus-form", { autoAlpha: 0, scale: 0.98 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: "power2.out" }, 7.8);
+      tl.to("#cursor", { x: 1192, y: 438, duration: 0.65, ease: "power3.inOut" }, 8.0);
+      tl.fromTo("#callout-form", { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "expo.out" }, 8.3);
+      tl.to("#cursor", { x: 1190, y: 666, duration: 1.0, ease: "power3.inOut" }, 10.4);
+      tl.to(["#focus-form", "#callout-form"], { autoAlpha: 0, duration: 0.35, ease: "sine.inOut" }, 12.3);
+
+      tl.fromTo("#focus-tabs", { autoAlpha: 0, scale: 0.98 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: "power2.out" }, 12.6);
+      tl.to("#cursor", { x: 1238, y: 344, duration: 0.65, ease: "power3.inOut" }, 12.8);
+      tl.fromTo("#callout-tabs", { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "expo.out" }, 13.1);
+      tl.to("#cursor", { x: 1184, y: 344, duration: 0.65, ease: "power3.inOut" }, 15.8);
+      tl.to("#cursor", { x: 1326, y: 344, duration: 0.65, ease: "power3.inOut" }, 19.2);
+      tl.to(["#focus-tabs", "#callout-tabs"], { autoAlpha: 0, duration: 0.35, ease: "sine.inOut" }, 22.6);
+
+      tl.fromTo("#focus-calendar", { autoAlpha: 0, scale: 0.99 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: "power2.out" }, 23.0);
+      tl.to("#cursor", { x: 1224, y: 176, duration: 0.7, ease: "power3.inOut" }, 23.2);
+      tl.to("#cursor", { x: 1296, y: 176, duration: 0.8, ease: "power3.inOut" }, 25.1);
+      tl.to("#cursor", { x: 1338, y: 176, duration: 0.8, ease: "power3.inOut" }, 26.4);
+
+      tl.to([".brand", "#step", "#caption", "#stage"], { autoAlpha: 0, duration: 0.1, ease: "none" }, 25.65);
+      tl.to("#end-card", { autoAlpha: 1, duration: 0.08, ease: "none" }, 25.8);
+      tl.fromTo(".end-title", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 26.15);
+      tl.fromTo(".flow", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 26.45);
+      tl.fromTo(".url", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.42, ease: "power2.out" }, 26.7);
+      window.__timelines["schedule-demo"] = tl;
+    </script>
+  </body>
+</html>

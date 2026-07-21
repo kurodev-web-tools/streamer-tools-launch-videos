@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="./subtitles.js"></script>
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #f7f9fa;
+        color: #101827;
+        font-family: Inter, system-ui, sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 82% 10%, rgba(0, 138, 132, 0.16), rgba(0, 138, 132, 0) 34%),
+          linear-gradient(180deg, #ffffff 0%, #f2f7f7 100%);
+      }
+      .brand {
+        position: absolute;
+        left: 54px;
+        top: 38px;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-weight: 900;
+        font-size: 30px;
+      }
+      .logo {
+        display: grid;
+        place-items: center;
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: #00645f;
+        color: #ffffff;
+      }
+      .logo::before { content: attr(data-letter); }
+      .step {
+        position: absolute;
+        right: 64px;
+        top: 44px;
+        z-index: 20;
+        padding: 12px 18px;
+        border: 1px solid #dae2e5;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        color: #00756f;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .stage {
+        position: absolute;
+        left: 208px;
+        top: 94px;
+        width: 1504px;
+        height: 846px;
+        border: 1px solid #dae2e5;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #ffffff;
+        box-shadow: 0 28px 70px rgba(16, 24, 39, 0.16);
+      }
+      .frame-sprite {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url("./assets/real-frames/sns-split-sprite.png");
+        background-repeat: no-repeat;
+        background-position: 0 0;
+        background-size: 1504px 24534px;
+        will-change: background-position;
+      }
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(8, 17, 23, 0) 0%, rgba(8, 17, 23, 0.10) 100%);
+        pointer-events: none;
+      }
+      .focus-box {
+        position: absolute;
+        z-index: 12;
+        border: 3px solid #008a84;
+        border-radius: 16px;
+        background: rgba(223, 246, 243, 0.13);
+        box-shadow: 0 0 0 999px rgba(247, 249, 250, 0.04), 0 0 34px rgba(0, 138, 132, 0.28);
+        opacity: 0;
+        visibility: hidden;
+      }
+      .callout,
+      .ratio-card {
+        position: absolute;
+        z-index: 16;
+        border: 1px solid #dae2e5;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.96);
+        color: #101827;
+        box-shadow: 0 20px 48px rgba(16, 24, 39, 0.14);
+        opacity: 0;
+        visibility: hidden;
+      }
+      .callout {
+        min-width: 300px;
+        max-width: 450px;
+        padding: 18px 22px;
+      }
+      .callout strong,
+      .ratio-card strong {
+        display: block;
+        color: #005b57;
+        font-size: 25px;
+        line-height: 1.35;
+      }
+      .callout span,
+      .ratio-card span {
+        display: block;
+        margin-top: 8px;
+        color: #334155;
+        font-size: 20px;
+        line-height: 1.45;
+      }
+      .ratio-stack {
+        position: absolute;
+        left: 40px;
+        top: 444px;
+        z-index: 16;
+        display: grid;
+        width: 650px;
+        gap: 10px;
+      }
+      .ratio-card {
+        position: relative;
+        padding: 16px 18px;
+      }
+      .mode-note {
+        position: absolute;
+        right: 32px;
+        top: 116px;
+        z-index: 17;
+        width: 440px;
+        padding: 16px 18px;
+        border: 1px solid rgba(0, 138, 132, 0.32);
+        border-radius: 18px;
+        background: #081117;
+        color: #ffffff;
+        box-shadow: 0 20px 48px rgba(8, 17, 23, 0.22);
+        opacity: 0;
+        visibility: hidden;
+      }
+      .mode-note strong {
+        display: block;
+        font-size: 24px;
+      }
+      .mode-note span {
+        display: block;
+        margin-top: 8px;
+        color: #bceee8;
+        font-size: 19px;
+        line-height: 1.45;
+      }
+      .caption {
+        position: absolute;
+        left: 116px;
+        bottom: 40px;
+        z-index: 25;
+        max-width: 1280px;
+        min-height: 88px;
+        display: flex;
+        align-items: center;
+        padding: 0 34px;
+        border: 1px solid rgba(0, 138, 132, 0.32);
+        border-radius: 999px;
+        background: #081117;
+        color: #ffffff;
+        font-size: 40px;
+        font-weight: 800;
+        line-height: 1.22;
+        box-shadow: 0 22px 60px rgba(8, 17, 23, 0.28);
+      }
+      .caption::before { content: attr(data-text); }
+      .end-card {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        background: #081117;
+        color: #ffffff;
+        opacity: 0;
+        visibility: hidden;
+      }
+      .end-title { font-size: 82px; font-weight: 900; }
+      .flow { display: flex; gap: 18px; color: #ffffff; font-size: 26px; font-weight: 700; }
+      .url { color: #9be1da; font-size: 28px; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="sns-split-real-demo" data-start="0" data-duration="33" data-width="1920" data-height="1080">
+      <div class="brand"><div class="logo" data-letter="K"></div><div>Kuro Stream Kit</div></div>
+      <div class="step" id="step">SNS Split Image Maker demo</div>
+      <div class="stage" id="stage">
+        <div id="frame-sprite" class="frame-sprite"></div>
+        <div class="scrim"></div>
+        <div class="focus-box" id="focus-presets" style="left: 362px; top: 112px; width: 1010px; height: 286px;"></div>
+        <div class="focus-box" id="focus-split4" style="left: 1030px; top: 112px; width: 342px; height: 286px;"></div>
+        <div class="focus-box" id="focus-mode" style="left: 242px; top: 70px; width: 360px; height: 50px;"></div>
+        <div class="focus-box" id="focus-preview" style="left: 258px; top: 224px; width: 650px; height: 512px;"></div>
+        <div class="focus-box" id="focus-input" style="left: 916px; top: 16px; width: 560px; height: 526px;"></div>
+        <div class="ratio-stack" id="ratio-stack">
+          <div class="ratio-card" id="ratio-split2"><strong>2-split</strong><span>Output 24:9 x2 / main 8:9 / extra 8:9 or 8:4.5</span></div>
+          <div class="ratio-card" id="ratio-split3"><strong>3-split</strong><span>Output 24:9 + 16:27 x2 / main 8:9 and 16:9 / extra 8:9 and 16:9</span></div>
+          <div class="ratio-card" id="ratio-split4"><strong>4-split</strong><span>Output 16:27 x4 / main 16:9 / individual extra 16:9 x8</span></div>
+        </div>
+        <div class="mode-note" id="mode-note"><strong>4-split add modes</strong><span>Individual: 8 extras / Frame: 4 extras</span></div>
+        <div class="callout" id="callout-preview" style="left: 64px; top: 644px;"><strong>Preview area</strong><span>Switch Edit / Order / Final</span></div>
+        <div class="callout" id="callout-input" style="left: 526px; top: 634px;"><strong>Input area</strong><span>Set the main and extra images here</span></div>
+      </div>
+      <div class="caption" id="caption" data-text="A real demo of SNS Split Image Maker"></div>
+      <div class="end-card" id="end-card">
+        <div class="logo" data-letter="K" style="width: 78px; height: 78px; border-radius: 20px; font-size: 38px;"></div>
+        <div class="end-title">Kuro Stream Kit</div>
+        <div class="flow"><span>2 / 3 / 4 split</span><span>→</span><span>Preview</span><span>→</span><span>PNG / JPEG</span></div>
+        <div class="url">streamer-tools.kuro-lab.com</div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      (window.KURO_DEMO_CAPTIONS || []).forEach((item) => tl.set("#caption", { attr: { "data-text": item.text } }, item.start));
+
+      tl.fromTo(".brand", { opacity: 0, y: -28 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.2);
+      tl.fromTo("#stage", { opacity: 0, y: 26, scale: 0.985 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "power3.out" }, 0.15);
+      tl.fromTo("#caption", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 0.4);
+      tl.to("#frame-sprite", { backgroundPositionY: "-21150px", duration: 25, ease: "steps(25)" }, 0);
+
+      tl.fromTo("#focus-presets", { autoAlpha: 0, scale: 0.99 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: "power2.out" }, 3.0);
+      tl.fromTo("#ratio-split2", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "expo.out" }, 3.2);
+      tl.fromTo("#ratio-split3", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out" }, 4.0);
+      tl.fromTo("#ratio-split4", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "back.out(1.3)" }, 4.8);
+      tl.to("#focus-presets", { autoAlpha: 0, duration: 0.2, ease: "sine.inOut" }, 6.45);
+      tl.fromTo("#focus-split4", { autoAlpha: 0, scale: 0.99 }, { autoAlpha: 1, scale: 1, duration: 0.28, ease: "power3.out" }, 6.5);
+      tl.to(["#focus-split4", "#ratio-split2", "#ratio-split3", "#ratio-split4"], { autoAlpha: 0, duration: 0.22, ease: "sine.inOut" }, 7.75);
+
+      tl.fromTo("#focus-mode", { autoAlpha: 0, scale: 0.98 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: "power2.out" }, 12.2);
+      tl.fromTo("#mode-note", { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "expo.out" }, 12.45);
+      tl.to(["#focus-mode", "#mode-note"], { autoAlpha: 0, duration: 0.2, ease: "sine.inOut" }, 16.85);
+
+      tl.fromTo("#focus-preview", { autoAlpha: 0, scale: 0.99 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: "power3.out" }, 18.0);
+      tl.fromTo("#callout-preview", { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "expo.out" }, 18.25);
+      tl.to(["#focus-preview", "#callout-preview"], { autoAlpha: 0, duration: 0.25, ease: "sine.inOut" }, 23.35);
+
+      tl.fromTo("#focus-input", { autoAlpha: 0, scale: 0.99 }, { autoAlpha: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 25.1);
+      tl.fromTo("#callout-input", { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: "expo.out" }, 25.3);
+      tl.to(["#focus-input", "#callout-input"], { autoAlpha: 0, duration: 0.2, ease: "sine.inOut" }, 28.55);
+
+      tl.to([".brand", "#step", "#caption", "#stage"], { autoAlpha: 0, duration: 0.18, ease: "sine.inOut" }, 29.0);
+      tl.to("#end-card", { autoAlpha: 1, duration: 0.2, ease: "sine.inOut" }, 29.05);
+      tl.fromTo(".end-title", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 29.35);
+      tl.fromTo(".flow", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 29.65);
+      tl.fromTo(".url", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.42, ease: "power2.out" }, 29.95);
+      window.__timelines["sns-split-real-demo"] = tl;
+    </script>
+  </body>
+</html>

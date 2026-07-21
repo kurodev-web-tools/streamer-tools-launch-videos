@@ -18,12 +18,16 @@ Keep Remotion launch-video production independent from the deployable `V_streame
 videos/
   comment-translator/
   viewer-engagement-prompt-board/
+legacy/
+  hyperframes/
 docs/
   superpowers/specs/
   superpowers/plans/
 ```
 
 Each directory under `videos/` is a standalone Remotion package with its own exact `package.json`, lockfile, TypeScript configuration, lint configuration, source, package-local public assets, and ignored `node_modules/` and `out/` directories. The initial migration preserves the two existing packages without speculative shared abstractions.
+
+`legacy/<toolchain>/` is a narrow preservation exception for completed source that predates this repository and was authored with another video toolchain. It preserves the original pinned source instead of performing an unverified conversion. This exception does not change the Remotion-only default for new work. Large reproducibility inputs from a legacy project, such as captured-frame sprites, remain outside Git and are published as hash-bound Release assets after the source PR merges.
 
 ## Source authority
 
