@@ -1,0 +1,12 @@
+**/node_modules/
+**/.npm-cache/
+**/test-results/
+**/playwright-report/
+**/assets/real-frames/*.png
+**/renders/
+**/post-images/
+**/post-images-en/
+**/thread-images/
+**/thread-images-en/
+**/*.webm
+**/*.log

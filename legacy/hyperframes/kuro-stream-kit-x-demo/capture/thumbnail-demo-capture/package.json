@@ -1,0 +1,16 @@
+{
+  "name": "thumbnail-demo-capture",
+  "version": "1.0.0",
+  "private": true,
+  "description": "",
+  "main": "playwright.config.js",
+  "scripts": {
+    "test": "playwright test --config=playwright.config.js --reporter=line --output=test-results"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@playwright/test": "^1.60.0"
+  }
+}

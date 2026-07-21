@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="./subtitles.js"></script>
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #f7f9fa;
+        color: #101827;
+        font-family: "Noto Sans JP", system-ui, sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 82% 10%, rgba(0, 138, 132, 0.16), rgba(0, 138, 132, 0) 34%),
+          linear-gradient(180deg, #ffffff 0%, #f2f7f7 100%);
+      }
+      .brand {
+        position: absolute;
+        left: 54px;
+        top: 38px;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-weight: 900;
+        font-size: 30px;
+      }
+      .logo {
+        display: grid;
+        place-items: center;
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: #00645f;
+        color: #ffffff;
+      }
+      .logo::before { content: attr(data-letter); }
+      .step {
+        position: absolute;
+        right: 64px;
+        top: 44px;
+        z-index: 20;
+        padding: 12px 18px;
+        border: 1px solid #dae2e5;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        color: #00756f;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .stage {
+        position: absolute;
+        left: 208px;
+        top: 94px;
+        width: 1504px;
+        height: 846px;
+        border: 1px solid #dae2e5;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #ffffff;
+        box-shadow: 0 28px 70px rgba(16, 24, 39, 0.16);
+      }
+      .frame-sprite {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url("./assets/real-frames/thumbnail-sprite.png");
+        background-repeat: no-repeat;
+        background-position: 0 0;
+        background-size: 1504px 18612px;
+        will-change: background-position;
+      }
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(8, 17, 23, 0) 0%, rgba(8, 17, 23, 0.10) 100%);
+        pointer-events: none;
+      }
+      .focus-box {
+        position: absolute;
+        z-index: 12;
+        border: 3px solid #008a84;
+        border-radius: 16px;
+        background: rgba(223, 246, 243, 0.12);
+        box-shadow: 0 0 0 999px rgba(247, 249, 250, 0.04), 0 0 34px rgba(0, 138, 132, 0.30);
+        opacity: 0;
+        visibility: hidden;
+      }
+      .callout {
+        position: absolute;
+        z-index: 16;
+        min-width: 300px;
+        max-width: 430px;
+        padding: 18px 22px;
+        border: 1px solid #dae2e5;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.96);
+        color: #101827;
+        box-shadow: 0 20px 48px rgba(16, 24, 39, 0.14);
+        opacity: 0;
+        visibility: hidden;
+      }
+      .callout strong {
+        display: block;
+        color: #005b57;
+        font-size: 25px;
+        line-height: 1.35;
+      }
+      .callout span {
+        display: block;
+        margin-top: 8px;
+        color: #334155;
+        font-size: 20px;
+        line-height: 1.45;
+      }
+      .caption {
+        position: absolute;
+        left: 116px;
+        bottom: 40px;
+        z-index: 25;
+        max-width: 1260px;
+        min-height: 88px;
+        display: flex;
+        align-items: center;
+        padding: 0 34px;
+        border: 1px solid rgba(0, 138, 132, 0.32);
+        border-radius: 999px;
+        background: #081117;
+        color: #ffffff;
+        font-size: 42px;
+        font-weight: 700;
+        line-height: 1.22;
+        box-shadow: 0 22px 60px rgba(8, 17, 23, 0.28);
+      }
+      .caption::before { content: attr(data-text); }
+      .end-card {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        background: #081117;
+        color: #ffffff;
+        opacity: 0;
+        visibility: hidden;
+      }
+      .end-title { font-size: 82px; font-weight: 900; }
+      .flow { display: flex; gap: 18px; color: #ffffff; font-size: 26px; font-weight: 700; }
+      .url { color: #9be1da; font-size: 28px; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="thumbnail-real-demo" data-start="0" data-duration="25.5" data-width="1920" data-height="1080">
+      <div class="brand"><div class="logo" data-letter="K"></div><div>Kuro Stream Kit</div></div>
+      <div class="step" id="step">Thumbnail Editor demo</div>
+      <div class="stage" id="stage">
+        <div id="frame-sprite" class="frame-sprite"></div>
+        <div class="scrim"></div>
+        <div class="focus-box" id="focus-preset-list" style="left: 246px; top: 80px; width: 882px; height: 590px;"></div>
+        <div class="focus-box" id="focus-preset-card" style="left: 426px; top: 452px; width: 174px; height: 218px;"></div>
+        <div class="focus-box" id="focus-canvas" style="left: 330px; top: 152px; width: 760px; height: 436px;"></div>
+        <div class="focus-box" id="focus-text" style="left: 1148px; top: 124px; width: 350px; height: 608px;"></div>
+        <div class="focus-box" id="focus-export" style="left: 1202px; top: 14px; width: 288px; height: 48px;"></div>
+        <div class="focus-box" id="focus-standee" style="left: 646px; top: 174px; width: 420px; height: 380px;"></div>
+        <div class="callout" id="callout-preset-list" style="left: 704px; top: 104px;"><strong>一覧から選択</strong><span>下部のカード一覧を見ながら選べます</span></div>
+        <div class="callout" id="callout-preset-card" style="left: 632px; top: 458px;"><strong>プリセット選択</strong><span>使用したいプリセットを選択</span></div>
+        <div class="callout" id="callout-text" style="left: 692px; top: 610px;"><strong>テキスト編集</strong><span>短い告知文へ差し替えて確認</span></div>
+        <div class="callout" id="callout-export" style="left: 818px; top: 82px;"><strong>立ち絵・画像素材</strong><span>差し替え枠を確認して書き出しへ</span></div>
+      </div>
+      <div class="caption" id="caption" data-text="Thumbnail Editor の実操作デモ"></div>
+      <div class="end-card" id="end-card">
+        <div class="logo" data-letter="K" style="width: 78px; height: 78px; border-radius: 20px; font-size: 38px;"></div>
+        <div class="end-title">Kuro Stream Kit</div>
+        <div class="flow"><span>Preset</span><span>→</span><span>Text</span><span>→</span><span>Standee</span><span>→</span><span>Export</span></div>
+        <div class="url">streamer-tools.kuro-lab.com</div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      (window.KURO_DEMO_CAPTIONS || []).forEach((item) => tl.set("#caption", { attr: { "data-text": item.text } }, item.start));
+
+      tl.fromTo(".brand", { opacity: 0, y: -28 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.2);
+      tl.fromTo("#stage", { opacity: 0, y: 26, scale: 0.985 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "power3.out" }, 0.15);
+      tl.fromTo("#caption", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 0.4);
+      tl.to("#frame-sprite", { backgroundPositionY: "-17766px", duration: 20.68, ease: "steps(21)" }, 0);
+
+      tl.fromTo("#focus-preset-list", { autoAlpha: 0, scale: 0.99 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "power2.out" }, 6.8);
+      tl.fromTo("#callout-preset-list", { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "expo.out" }, 7.1);
+      tl.to(["#focus-preset-list", "#callout-preset-list"], { autoAlpha: 0, duration: 0.25, ease: "sine.inOut" }, 8.8);
+
+      tl.fromTo("#focus-preset-card", { autoAlpha: 0, scale: 0.99 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: "power2.out" }, 9.0);
+      tl.fromTo("#callout-preset-card", { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "expo.out" }, 9.25);
+      tl.to(["#focus-preset-card", "#callout-preset-card"], { autoAlpha: 0, duration: 0.25, ease: "sine.inOut" }, 10.2);
+
+      tl.fromTo("#focus-canvas", { autoAlpha: 0, scale: 0.99 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "power3.out" }, 10.55);
+      tl.to("#focus-canvas", { autoAlpha: 0, duration: 0.25, ease: "sine.inOut" }, 13.2);
+
+      tl.fromTo("#focus-text", { autoAlpha: 0, scale: 0.98 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "power2.out" }, 15.0);
+      tl.fromTo("#callout-text", { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "expo.out" }, 15.15);
+      tl.to(["#focus-text", "#callout-text"], { autoAlpha: 0, duration: 0.28, ease: "sine.inOut" }, 16.6);
+
+      tl.fromTo("#focus-standee", { autoAlpha: 0, scale: 0.99 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: "power2.out" }, 17.0);
+      tl.fromTo("#focus-export", { autoAlpha: 0, scale: 0.98 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: "power2.out" }, 17.25);
+      tl.fromTo("#callout-export", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out" }, 17.45);
+      tl.to(["#focus-standee", "#focus-export", "#callout-export"], { autoAlpha: 0, duration: 0.25, ease: "sine.inOut" }, 20.55);
+
+      tl.to([".brand", "#step", "#caption", "#stage"], { autoAlpha: 0, duration: 0.1, ease: "none" }, 20.95);
+      tl.to("#end-card", { autoAlpha: 1, duration: 0.08, ease: "none" }, 21.1);
+      tl.fromTo(".end-title", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 21.45);
+      tl.fromTo(".flow", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 21.75);
+      tl.fromTo(".url", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.42, ease: "power2.out" }, 22.05);
+      window.__timelines["thumbnail-real-demo"] = tl;
+    </script>
+  </body>
+</html>
